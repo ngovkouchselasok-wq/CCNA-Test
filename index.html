@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA 1 Combined Exam (40 Marks — 60 Minutes)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #172033;
+  }
+  .container { max-width: 900px; margin: auto; padding: 24px; }
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+    padding: 14px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .scorebar {
+    max-width: 900px; margin: auto;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .score { font-size: 19px; font-weight: bold; }
+  .top-right {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .progress { color: #667085; font-weight: 600; }
+  .timer {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1.5px solid #bfdbfe;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warning {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+  }
+  .timer.danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+  h1 { margin-top: 8px; margin-bottom: 8px; }
+  .card {
+    background: white; border-radius: 16px; padding: 26px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08);
+  }
+  .question-number { color: #2563eb; font-weight: bold; margin-bottom: 8px; }
+  .question { font-size: 22px; line-height: 1.45; margin-bottom: 22px; }
+  .answers { display: grid; gap: 12px; }
+  .answer {
+    width: 100%; text-align: left; border: 2px solid #d9e0ea;
+    background: #fff; border-radius: 12px; padding: 15px 17px;
+    font-size: 16px; cursor: pointer; transition: .15s;
+    color: #172033;
+  }
+  .answer:hover { border-color: #2563eb; background: #f7faff; }
+  .answer.selected {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e40af;
+    font-weight: bold;
+  }
+  .field-input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #d9e0ea;
+    border-radius: 10px;
+    font-size: 17px;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .field-input:focus {
+    border-color: #2563eb;
+  }
+  .field-label {
+    display: block;
+    text-align: left;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #334155;
+  }
+  .controls { display:flex; justify-content:space-between; gap:10px; margin-top:22px; flex-wrap:wrap; }
+  button.control {
+    border:0; border-radius:10px; padding:12px 18px; font-size:16px;
+    cursor:pointer; background:#2563eb; color:white; font-weight:600;
+  }
+  button.control.secondary { background:#64748b; }
+  button.control:disabled { opacity:.45; cursor:not-allowed; }
+  #result { display:none; }
+  .time-banner {
+    background: #fef2f2;
+    border: 1.5px solid #fca5a5;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .result-summary {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0;
+  }
+  .stat { background:#f8fafc; padding:18px; border-radius:12px; text-align:center; }
+  .stat strong { display:block; font-size:28px; }
+  .review-item { border-left:5px solid #16a34a; background:#f8fafc; padding:14px; margin:10px 0; border-radius:8px; }
+  .review-item.mistake { border-left-color:#dc2626; }
+  .small { color:#667085; font-size:14px; }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    line-height: 1.7;
+  }
+  .result-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  @media(max-width:650px) {
+    .container { padding:12px; }
+    .card { padding:18px; }
+    .question { font-size:19px; }
+    .result-summary { grid-template-columns:1fr; }
+  }
+  @media print {
+    .top, .no-print { display: none !important; }
+    body { background: #ffffff; }
+    .container { max-width: 100%; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+    .review-item { break-inside: avoid; }
+  }
+</style>
+</head>
+<body oncontextmenu="return false;">
+<script>
+  // Basic browser-side anti-cheating measures.
+  document.addEventListener("copy", e => e.preventDefault());
+  document.addEventListener("cut", e => e.preventDefault());
+  document.addEventListener("paste", e => e.preventDefault());
+  document.addEventListener("keydown", function(e) {
+    if ((e.ctrlKey || e.metaKey) && ["c","x","v","u","s"].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["i","j","c"].includes(e.key.toLowerCase()))) {
+      e.preventDefault();
+    }
+  });
+</script>
+
+<div class="top">
+  <div class="scorebar">
+    <div class="score" id="topStatus">CCNA 1 Combined Exam</div>
+    <div class="top-right">
+      <div class="progress">Question <span id="current">1</span> / <span id="totalProgress">40</span></div>
+      <div class="timer" id="timerDisplay">⏱ 60:00</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="nameScreen">
+    <div class="card" style="max-width:650px;margin:45px auto;text-align:center;">
+      <div class="small" style="font-weight:bold;color:#2563eb;letter-spacing:.3px;">
+        INTRODUCTION TO NETWORKS (CCNA 1)
+      </div>
+      <h1>Combined Midterm &amp; Module 1 Exam</h1>
+      <p class="small" style="margin-bottom:20px;">
+        Randomized Multiple-Choice Examination<br>
+        <strong>40 Questions • 40 Marks • Time Limit: 60 Minutes (Auto-Submit)</strong>
+      </p>
+
+      <label class="field-label" for="studentName">Full Name <span style="color:#dc2626;">*</span></label>
+      <input id="studentName" class="field-input" type="text" placeholder="Enter your full name" autocomplete="off">
+
+      <button class="control" onclick="startTest()" style="width:100%;">Start 60-Minute Exam →</button>
+      <p id="nameError" style="display:none;color:#dc2626;font-weight:bold;margin-top:12px;">Please enter your full name first.</p>
+    </div>
+  </div>
+
+  <div id="quiz" style="display:none;">
+    <div class="card">
+      <h1>CCNA 1 Combined Exam</h1>
+      <div class="small">Student: <strong id="activeStudentName"></strong> • Randomized QCM • Auto-submits when 60:00 ends</div>
+      <hr>
+      <div class="question-number" id="qNumber"></div>
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div class="controls">
+        <button class="control secondary" id="restartBtn" onclick="restartQuiz()">Restart</button>
+        <button class="control" id="nextBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <h1>Test Finished 🎉</h1>
+      <div id="timeUpBanner" class="time-banner">
+        ⏰ Time's up (60:00 reached)! Your test was automatically submitted.
+      </div>
+      <div class="info-box">
+        <div><strong>Student Name:</strong> <span id="finalName"></span></div>
+        <div><strong>Time Used:</strong> <span id="timeUsed"></span></div>
+        <div class="small" id="finishTime"></div>
+      </div>
+
+      <div class="result-summary">
+        <div class="stat"><span>Total Score</span><strong id="finalScore">0/40</strong></div>
+        <div class="stat"><span>Correct</span><strong id="finalCorrect">0</strong></div>
+        <div class="stat"><span>Mistakes / Unanswered</span><strong id="finalWrong">0</strong></div>
+      </div>
+
+      <div class="result-actions no-print">
+        <button class="control" onclick="window.print()">Print / Save Result</button>
+        <button class="control secondary" onclick="restartQuiz()">Take Test Again</button>
+      </div>
+
+      <h2>Answer Review</h2>
+      <div id="review"></div>
+
+      <div class="result-actions no-print">
+        <button class="control" onclick="window.print()">Print / Save Result</button>
+        <button class="control secondary" onclick="restartQuiz()">Take Test Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIME_LIMIT_SECONDS = 60 * 60; // 60 minutes
+
+const questionBank = [
+  // --- Part 1: CCNA 1 Module 1 (Networking Today) — 20 Questions ---
+  {
+    q: "Which type of network design allows a single computer to function as both a client and a server simultaneously?",
+    options: [
+      "Client-Server network",
+      "Peer-to-Peer (P2P) network",
+      "Converged enterprise network",
+      "Storage Area Network (SAN)"
+    ],
+    correct: 1,
+    explanation: "In Peer-to-Peer networks, computers share resources directly and act simultaneously as both requesters (clients) and providers (servers)."
+  },
+  {
+    q: "What is a primary disadvantage of implementing a peer-to-peer (P2P) network?",
+    options: [
+      "High cost of dedicated server operating system licenses",
+      "Inability to share local printers and files",
+      "Lack of centralized administration and reduced security",
+      "Requirement for complex routing protocols"
+    ],
+    correct: 2,
+    explanation: "P2P networks lack centralized user management, making security enforcement difficult and limiting scalability beyond small groups."
+  },
+  {
+    q: "Which intermediary device is primarily responsible for inspecting Layer 3 IP packet headers to route traffic between distinct networks?",
+    options: [
+      "LAN Switch",
+      "Router",
+      "Wireless Access Point",
+      "Network Interface Card (NIC)"
+    ],
+    correct: 1,
+    explanation: "Routers operate at Layer 3 to forward IP packets across different networks; switches forward frames locally using Layer 2 MAC addresses."
+  },
+  {
+    q: "What type of physical media transmits data using pulses of light through flexible glass or plastic strands?",
+    options: [
+      "Unshielded Twisted-Pair (UTP)",
+      "Coaxial cable",
+      "Fiber-optic cable",
+      "Wireless electromagnetic spectrum"
+    ],
+    correct: 2,
+    explanation: "Fiber-optic cables convey data using light pulses inside glass or plastic cores, offering high bandwidth and immunity to EMI."
+  },
+  {
+    q: "What is the fundamental difference between a physical topology diagram and a logical topology diagram?",
+    options: [
+      "Physical diagrams display IP addresses, while logical diagrams display MAC addresses.",
+      "Physical diagrams show hardware placement and cable runs; logical diagrams show ports, subnets, and addressing schemes.",
+      "Physical diagrams are used only for wireless networks; logical diagrams are for wired networks.",
+      "Physical diagrams illustrate software daemons; logical diagrams illustrate server racks."
+    ],
+    correct: 1,
+    explanation: "Physical diagrams depict real physical room, rack, and cable locations; logical diagrams illustrate IP subnets, ports, and data flow."
+  },
+  {
+    q: "Which network infrastructure spans a restricted, localized geographical area such as a home, office suite, or classroom?",
+    options: [
+      "Wide Area Network (WAN)",
+      "Storage Area Network (SAN)",
+      "Local Area Network (LAN)",
+      "Metropolitan Area Network (MAN)"
+    ],
+    correct: 2,
+    explanation: "A Local Area Network (LAN) covers a limited geographic radius under unified local organizational control."
+  },
+  {
+    q: "A secure corporate network connection allowing external suppliers, vendors, and business partners limited access to internal data is classified as a(n):",
+    options: [
+      "Intranet",
+      "Extranet",
+      "Public Internet",
+      "Darknet"
+    ],
+    correct: 1,
+    explanation: "Extranets grant secure, authenticated access to trusted external entities (suppliers, partners) without exposing the internal intranet core."
+  },
+  {
+    q: "Which home/SOHO Internet connection technology delivers high-bandwidth, always-on connectivity through legacy telephone copper lines?",
+    options: [
+      "Cable television lines",
+      "Digital Subscriber Line (DSL)",
+      "Dial-up telephone modem",
+      "Satellite link"
+    ],
+    correct: 1,
+    explanation: "DSL operates over legacy copper telephone lines using split frequency bands to provide simultaneous voice and high-speed data."
+  },
+  {
+    q: "What is the best Internet access option for providing data connectivity to a remote outpost or rural facility where physical telecom cabling cannot reach?",
+    options: [
+      "Metro Ethernet",
+      "Leased Lines",
+      "Satellite",
+      "DSL"
+    ],
+    correct: 2,
+    explanation: "Satellite communication connects via orbital line-of-sight relays, making it the primary option for isolated and rural locations."
+  },
+  {
+    q: "What defines a \"converged network\"?",
+    options: [
+      "A network that operates without any physical cabling",
+      "A single network infrastructure that carries voice, video, and data over unified rules and standards",
+      "A network where every end device operates exclusively as a dedicated server",
+      "A connection bridging public and private clouds"
+    ],
+    correct: 1,
+    explanation: "Converged networks consolidate previously isolated infrastructures (voice, video, data) onto a single standardized IP protocol stack."
+  },
+  {
+    q: "Which characteristic of network architecture ensures that packet transmission continues uninterrupted even if an intermediary router or physical link fails?",
+    options: [
+      "Scalability",
+      "Quality of Service (QoS)",
+      "Fault Tolerance",
+      "Confidentiality"
+    ],
+    correct: 2,
+    explanation: "Fault tolerance incorporates redundant pathways and automated failover so traffic reroutes if hardware or links go down."
+  },
+  {
+    q: "Why is packet switching superior to legacy circuit switching for building fault-tolerant networks?",
+    options: [
+      "Packets follow one rigid, pre-allocated circuit for the duration of the call.",
+      "Traffic is broken into independent packets that dynamically take redundant alternative paths if a path drops.",
+      "Packet switching encrypts every packet with hardware security keys.",
+      "Packet switching eliminates the need for routers."
+    ],
+    correct: 1,
+    explanation: "In packet-switched networks, independent packets find alternate available routes dynamically, unlike rigid single-point circuit paths."
+  },
+  {
+    q: "A network administrator expands an enterprise campus network from 200 users to 1,000 users without degrading service performance for current users. Which architecture pillar is demonstrated?",
+    options: [
+      "Scalability",
+      "Fault Tolerance",
+      "Confidentiality",
+      "Quality of Service (QoS)"
+    ],
+    correct: 0,
+    explanation: "Scalability ensures the infrastructure can expand seamlessly to support new endpoints and applications without degrading current operations."
+  },
+  {
+    q: "During peak work hours, a company's IP phone calls remain crystal clear while large file downloads automatically slow down. Which mechanism enforces this prioritization?",
+    options: [
+      "Fault Tolerance",
+      "Quality of Service (QoS)",
+      "Scalability",
+      "Perimeter Firewalls"
+    ],
+    correct: 1,
+    explanation: "QoS prioritizes delay-sensitive real-time traffic (VoIP, video) over non-real-time bulk traffic (file transfers, web pages)."
+  },
+  {
+    q: "Ensuring that transmitted financial data cannot be intercepted and read by unauthorized third parties satisfies which security objective?",
+    options: [
+      "Integrity",
+      "Availability",
+      "Confidentiality",
+      "Scalability"
+    ],
+    correct: 2,
+    explanation: "Confidentiality guarantees that information is readable solely by authorized and intended recipients through encryption and access controls."
+  },
+  {
+    q: "What does the \"Integrity\" pillar of network security guarantee?",
+    options: [
+      "Authorized users have timely, uninterrupted access to data services.",
+      "Transmitted data has not been modified, altered, or tampered with in transit.",
+      "The sender's physical identity is hidden from network monitors.",
+      "Only intended recipients can decrypt and read the information."
+    ],
+    correct: 1,
+    explanation: "Integrity ensures data remains unaltered, accurate, and protected against unauthorized modification during transmission."
+  },
+  {
+    q: "What does the trend acronym BYOD stand for in modern enterprise networking?",
+    options: [
+      "Build Your Own Datacenter",
+      "Bring Your Own Device",
+      "Broadband Yield On Demand",
+      "Backup Your Online Data"
+    ],
+    correct: 1,
+    explanation: "BYOD allows employees and students to connect personal devices (laptops, phones, tablets) to organizational network services."
+  },
+  {
+    q: "Which cloud deployment model is dedicated strictly to a single organization (such as a financial institution or government agency) for high control and security?",
+    options: [
+      "Public Cloud",
+      "Hybrid Cloud",
+      "Private Cloud",
+      "Community Cloud"
+    ],
+    correct: 2,
+    explanation: "Private clouds are provisioned and operated exclusively for one dedicated organization, ensuring stringent control over security and governance."
+  },
+  {
+    q: "What type of cloud infrastructure is formed by interconnecting a corporate on-premises private datacenter with public cloud services (such as AWS or Azure)?",
+    options: [
+      "Custom Cloud",
+      "Hybrid Cloud",
+      "Intranet Cloud",
+      "Edge Cloud"
+    ],
+    correct: 1,
+    explanation: "Hybrid clouds combine two or more distinct deployment models (typically private and public) bound together for workload flexibility."
+  },
+  {
+    q: "A cloud platform engineered specifically for healthcare institutions to meet strict medical HIPAA compliance regulations across multiple hospitals is best described as a:",
+    options: [
+      "Public Cloud",
+      "Community / Custom Cloud",
+      "SOHO Cloud",
+      "Ad-hoc Cloud"
+    ],
+    correct: 1,
+    explanation: "Community / Custom clouds are tailored specifically to organizations that share joint regulatory, functional, or compliance mandates."
+  },
+
+  // --- Part 2: Midterm (Physical Media, Delivery, IOS Access & Memory) — 20 Questions ---
+  {
+    q: "Which media uses patterns of microwaves to represent bits?",
+    options: ["Copper", "Wireless", "Fiber-optic"],
+    correct: 1,
+    explanation: "Wireless media encodes bits using electromagnetic radio and microwave signal patterns."
+  },
+  {
+    q: "Which media uses patterns of light to represent bits?",
+    options: ["Copper", "Wireless", "Fiber-optic"],
+    correct: 2,
+    explanation: "Fiber-optic cables transmit data as pulses or patterns of light through glass or plastic strands."
+  },
+  {
+    q: "Which media uses electrical pulses to represent bits?",
+    options: ["Copper", "Wireless", "Fiber-optic"],
+    correct: 0,
+    explanation: "Copper media transmits bits as electrical voltage pulses along metal conductors."
+  },
+  {
+    q: "Which of these is the name for the capacity of a medium to carry data?",
+    options: ["Bandwidth", "Throughput", "Goodput"],
+    correct: 0,
+    explanation: "Bandwidth is the theoretical maximum capacity of a medium to carry data over a given period of time."
+  },
+  {
+    q: "Which of these is a measure of the transfer of bits across the media?",
+    options: ["Bandwidth", "Throughput", "Goodput"],
+    correct: 1,
+    explanation: "Throughput measures the actual transfer of bits across the media over a given period of time."
+  },
+  {
+    q: "Which of the following counters EMI and RFI by using shielding techniques and special connectors?",
+    options: ["UTP", "STP", "Coaxial"],
+    correct: 1,
+    explanation: "Shielded Twisted-Pair (STP) adds foil/braid shielding and specialized connectors to protect against EMI and RFI."
+  },
+  {
+    q: "Which of the following is the most common network media?",
+    options: ["UTP", "STP", "Coaxial"],
+    correct: 0,
+    explanation: "Unshielded Twisted-Pair (UTP) is the most widely used networking media due to its low cost and ease of installation."
+  },
+  {
+    q: "Which of the following terminates with BNC, N type and F type connectors?",
+    options: ["UTP", "STP", "Coaxial"],
+    correct: 2,
+    explanation: "Coaxial cables commonly terminate with BNC, N-type, or F-type connectors."
+  },
+  {
+    q: "Which of the following fiber-optic cable types use lasers in a single stream as a data light source transmitter?",
+    options: ["Multimode", "Single-mode"],
+    correct: 1,
+    explanation: "Single-mode fiber uses a very small core and lasers to transmit a single straight stream of light."
+  },
+  {
+    q: "Which of the following fiber-optic cable types is used to connect long-distance telephony and cable TV applications?",
+    options: ["Multimode", "Single-mode"],
+    correct: 1,
+    explanation: "Single-mode fiber supports long-distance transmission, making it ideal for telephony and cable TV backbones."
+  },
+  {
+    q: "Which of the following fiber-optic cable types can travel approximately 100 km?",
+    options: ["Multimode", "Single-mode"],
+    correct: 1,
+    explanation: "Single-mode fiber has very low attenuation and can carry signals up to approximately 100 km."
+  },
+  {
+    q: "Which of the following fiber-optic cable types is used within a campus network?",
+    options: ["Multimode", "Single-mode"],
+    correct: 0,
+    explanation: "Multimode fiber is cost-effective for shorter distances such as campus LAN backbones."
+  },
+  {
+    q: "What type of communication will send a message to all devices on a local area network?",
+    options: ["Broadcast", "Unicast", "Allcast", "Multicast"],
+    correct: 0,
+    explanation: "Broadcast is a one-to-all communication method that delivers a message to every device on the LAN."
+  },
+  {
+    q: "Which message delivery option is used when all devices need to receive the same message simultaneously?",
+    options: ["Duplex", "Unicast", "Multicast", "Broadcast"],
+    correct: 3,
+    explanation: "Broadcast delivers the same message simultaneously to all hosts on the local network."
+  },
+  {
+    q: "Which type of communication will send a message to a group of host destinations simultaneously?",
+    options: ["Broadcast", "Anycast", "Unicast", "Multicast"],
+    correct: 3,
+    explanation: "Multicast is a one-to-many delivery option targeting a specific group of subscribed host destinations."
+  },
+  {
+    q: "What process is used to place one message inside another message for transfer from the source to the destination?",
+    options: ["Flow control", "Decoding", "Access control", "Encapsulation"],
+    correct: 3,
+    explanation: "Encapsulation wraps one message format inside another protocol header/trailer for network transfer."
+  },
+  {
+    q: "Which access method would be most appropriate if you were in the equipment room with a new switch that needs to be configured?",
+    options: ["Console", "Telnet/SSH", "Aux"],
+    correct: 0,
+    explanation: "A brand-new switch has no network configuration yet, so direct physical out-of-band Console access is required."
+  },
+  {
+    q: "Which access method would be most appropriate if your manager gave you a special cable and told you to use it to configure the switch?",
+    options: ["Console", "Telnet/SSH", "Aux"],
+    correct: 0,
+    explanation: "Configuring a switch directly with a special rollover/USB console cable uses the Console port."
+  },
+  {
+    q: "Which access method would be the most appropriate in-band access to the IOS over a network connection?",
+    options: ["Console", "Telnet/SSH", "Aux"],
+    correct: 1,
+    explanation: "Telnet and SSH provide remote in-band access to Cisco IOS over an active network connection."
+  },
+  {
+    q: "Which memory location on a Cisco router or switch will lose all content when the device is restarted?",
+    options: ["NVRAM", "Flash", "RAM", "ROM"],
+    correct: 2,
+    explanation: "RAM is volatile memory that holds the running configuration and loses all contents when power is lost or the device restarts."
+  }
+];
+
+let quiz = [];
+let currentIndex = 0;
+let selectedOptionIndex = null;
+let results = [];
+let studentName = "";
+let remainingSeconds = TIME_LIMIT_SECONDS;
+let timerInterval = null;
+let isSubmitted = false;
+
+function shuffle(array) {
+  const a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatTime(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+}
+
+function updateTimerUI() {
+  const el = document.getElementById("timerDisplay");
+  el.textContent = "⏱ " + formatTime(remainingSeconds);
+  el.classList.remove("warning", "danger");
+  if (remainingSeconds <= 60) {
+    el.classList.add("danger");
+  } else if (remainingSeconds <= 600) {
+    el.classList.add("warning");
+  }
+}
+
+function stopTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  remainingSeconds = TIME_LIMIT_SECONDS;
+  updateTimerUI();
+
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+    if (remainingSeconds <= 0) {
+      remainingSeconds = 0;
+      updateTimerUI();
+      stopTimer();
+      autoSubmitOnTimeout();
+    } else {
+      updateTimerUI();
+    }
+  }, 1000);
+}
+
+function startTest() {
+  const input = document.getElementById("studentName");
+  const name = input.value.trim();
+
+  if (!name) {
+    document.getElementById("nameError").style.display = "block";
+    input.focus();
+    return;
+  }
+
+  studentName = name;
+
+  document.getElementById("activeStudentName").textContent = studentName;
+  document.getElementById("topStatus").textContent = "Student: " + studentName;
+  document.getElementById("nameError").style.display = "none";
+  document.getElementById("nameScreen").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+
+  quiz = shuffle(questionBank);
+  currentIndex = 0;
+  selectedOptionIndex = null;
+  results = [];
+  isSubmitted = false;
+
+  renderQuestion();
+  startTimer();
+}
+
+function restartQuiz() {
+  stopTimer();
+  isSubmitted = false;
+  remainingSeconds = TIME_LIMIT_SECONDS;
+  updateTimerUI();
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("nameScreen").style.display = "block";
+  document.getElementById("topStatus").textContent = "CCNA 1 Combined Exam";
+  document.getElementById("current").textContent = "1";
+  document.getElementById("studentName").value = "";
+  document.getElementById("studentName").focus();
+}
+
+function renderQuestion() {
+  const item = quiz[currentIndex];
+  selectedOptionIndex = null;
+
+  document.getElementById("qNumber").textContent = "Question " + (currentIndex + 1);
+  document.getElementById("current").textContent = currentIndex + 1;
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("nextBtn").textContent =
+    currentIndex === quiz.length - 1 ? "Finish & View Result →" : "Next Question →";
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  const indexed = item.options.map((text, index) => ({ text, originalIndex: index }));
+  shuffle(indexed).forEach((option, displayIndex) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = String.fromCharCode(65 + displayIndex) + ") " + option.text;
+    btn.onclick = () => selectAnswer(btn, option.originalIndex);
+    answers.appendChild(btn);
+  });
+}
+
+function selectAnswer(clickedButton, originalIndex) {
+  if (isSubmitted) return;
+  const buttons = document.querySelectorAll(".answer");
+  buttons.forEach(b => b.classList.remove("selected"));
+  clickedButton.classList.add("selected");
+
+  selectedOptionIndex = originalIndex;
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion() {
+  if (isSubmitted || selectedOptionIndex === null) return;
+
+  const item = quiz[currentIndex];
+  const isCorrect = selectedOptionIndex === item.correct;
+
+  results.push({
+    question: item.q,
+    selected: item.options[selectedOptionIndex],
+    correct: item.options[item.correct],
+    isCorrect,
+    explanation: item.explanation
+  });
+
+  if (currentIndex < quiz.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResult(false);
+  }
+}
+
+function autoSubmitOnTimeout() {
+  if (isSubmitted) return;
+
+  for (let i = currentIndex; i < quiz.length; i++) {
+    const item = quiz[i];
+    if (i === currentIndex && selectedOptionIndex !== null) {
+      results.push({
+        question: item.q,
+        selected: item.options[selectedOptionIndex],
+        correct: item.options[item.correct],
+        isCorrect: selectedOptionIndex === item.correct,
+        explanation: item.explanation
+      });
+    } else {
+      results.push({
+        question: item.q,
+        selected: "Not answered (Time expired)",
+        correct: item.options[item.correct],
+        isCorrect: false,
+        explanation: item.explanation
+      });
+    }
+  }
+
+  showResult(true);
+}
+
+function showResult(timedOut) {
+  if (isSubmitted) return;
+  isSubmitted = true;
+  stopTimer();
+
+  const score = results.filter(r => r.isCorrect).length;
+  const wrong = quiz.length - score;
+  const secondsUsed = TIME_LIMIT_SECONDS - remainingSeconds;
+
+  document.getElementById("topStatus").textContent = "Final Score: " + score + " / " + quiz.length;
+  document.getElementById("timeUpBanner").style.display = timedOut ? "block" : "none";
+
+  document.getElementById("finalName").textContent = studentName;
+  document.getElementById("timeUsed").textContent =
+    formatTime(secondsUsed) + " / " + formatTime(TIME_LIMIT_SECONDS);
+  document.getElementById("finishTime").textContent = "Completed: " + new Date().toLocaleString();
+
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("finalScore").textContent = score + "/" + quiz.length;
+  document.getElementById("finalCorrect").textContent = score;
+  document.getElementById("finalWrong").textContent = wrong;
+
+  const review = document.getElementById("review");
+  review.innerHTML = "";
+
+  results.forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "review-item " + (r.isCorrect ? "" : "mistake");
+    div.innerHTML = `
+      <strong>${i + 1}. ${r.question}</strong><br>
+      <span>➜ Your answer: ${r.selected}</span><br>
+      <span>➜ Correct answer: <strong>${r.correct}</strong></span><br>
+      <span class="small">${r.isCorrect ? "✅ Correct" : "❌ Mistake"} — ${r.explanation}</span>
+    `;
+    review.appendChild(div);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("studentName").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    startTest();
+  }
+});
+
+document.getElementById("totalProgress").textContent = questionBank.length;
+updateTimerUI();
+document.getElementById("studentName").focus();
+</script>
+</body>
+</html>
